@@ -1,6 +1,7 @@
 """
-Chess GUI Module
-Provides a graphical user interface for the chess game using Pygame.
+Module Giao Diện Cờ Vua (Chess GUI Module)
+Cung cấp giao diện đồ họa cho trò chơi cờ vua sử dụng Pygame.
+Bao gồm: hiển thị bàn cờ, xử lý tương tác người dùng, animation và UI controls.
 """
 
 import pygame
@@ -58,62 +59,69 @@ class ChessGUI:
         self.buttons = {
             'new_game': {'rect': pygame.Rect(BOARD_SIZE + 20, 60, 140, 35), 'text': 'New Game'},
             'undo': {'rect': pygame.Rect(BOARD_SIZE + 20, 105, 140, 35), 'text': 'Undo Move'},
-            'ai_move': {'rect': pygame.Rect(BOARD_SIZE + 20, 150, 140, 35), 'text': 'AI Move'},
-            'depth_1': {'rect': pygame.Rect(BOARD_SIZE + 20, 220, 35, 35), 'text': '1'},
-            'depth_2': {'rect': pygame.Rect(BOARD_SIZE + 60, 220, 35, 35), 'text': '2'},
-            'depth_3': {'rect': pygame.Rect(BOARD_SIZE + 100, 220, 35, 35), 'text': '3'},
-            'depth_4': {'rect': pygame.Rect(BOARD_SIZE + 125, 220, 35, 35), 'text': '4'},
-            'depth_5': {'rect': pygame.Rect(BOARD_SIZE + 160, 220, 35, 35), 'text': '5'},
+            'depth_1': {'rect': pygame.Rect(BOARD_SIZE + 20, 175, 35, 35), 'text': '1'}, 
+            'depth_2': {'rect': pygame.Rect(BOARD_SIZE + 60, 175, 35, 35), 'text': '2'},
+            'depth_3': {'rect': pygame.Rect(BOARD_SIZE + 100, 175, 35, 35), 'text': '3'},
+            'depth_4': {'rect': pygame.Rect(BOARD_SIZE + 140, 175, 35, 35), 'text': '4'},
+            'depth_5': {'rect': pygame.Rect(BOARD_SIZE + 180, 175, 35, 35), 'text': '5'},
         }
         
-        # Promotion buttons
+        # Nút phong cấp tốt (Promotion buttons)
         self.promotion_buttons = {
-            'queen': {'rect': pygame.Rect(BOARD_SIZE + 20, 300, 60, 40), 'text': 'Queen'},
-            'rook': {'rect': pygame.Rect(BOARD_SIZE + 90, 300, 60, 40), 'text': 'Rook'},
-            'bishop': {'rect': pygame.Rect(BOARD_SIZE + 160, 300, 60, 40), 'text': 'Bishop'},
-            'knight': {'rect': pygame.Rect(BOARD_SIZE + 230, 300, 60, 40), 'text': 'Knight'},
+            'queen': {'rect': pygame.Rect(BOARD_SIZE + 20, 300, 60, 40), 'text': 'Queen'},     # Phong hậu
+            'rook': {'rect': pygame.Rect(BOARD_SIZE + 90, 300, 60, 40), 'text': 'Rook'},       # Phong xe
+            'bishop': {'rect': pygame.Rect(BOARD_SIZE + 160, 300, 60, 40), 'text': 'Bishop'},  # Phong tượng
+            'knight': {'rect': pygame.Rect(BOARD_SIZE + 230, 300, 60, 40), 'text': 'Knight'},  # Phong mã
         }
         
-        # AI settings
-        self.ai_depth = 3
-        self.show_ai_thinking = True
+        # Cài đặt AI (AI settings)
+        self.ai_depth = 3                    # Độ sâu tính toán AI mặc định
+        self.show_ai_thinking = True         # Hiển thị quá trình AI suy nghĩ
         
-        # Load piece images
+        # Tải hình ảnh quân cờ
         self.piece_images = self._load_piece_images()
         
-        # Game mode
-        self.game_mode = 'human_vs_ai'  # 'human_vs_ai', 'ai_vs_ai'
-        self.ai_thinking = False
+        # Chế độ game (Game mode)
+        self.game_mode = 'human_vs_ai'       # 'human_vs_ai': người vs AI, 'ai_vs_ai': AI vs AI
+        self.ai_thinking = False             # AI có đang suy nghĩ không
         
-        # Animation state
-        self.animating_piece = None
-        self.animation_start_pos = None
-        self.animation_end_pos = None
-        self.animation_progress = 0.0
-        self.animation_speed = 0.05
+        # Trạng thái animation (Animation state)
+        self.animating_piece = None          # Quân đang được animate
+        self.animation_start_pos = None      # Vị trí bắt đầu animation
+        self.animation_end_pos = None        # Vị trí kết thúc animation
+        self.animation_progress = 0.0        # Tiến độ animation (0.0 - 1.0)
+        self.animation_speed = 0.05          # Tốc độ animation
     
     def _load_piece_images(self) -> dict:
-        """Load piece images from files."""
+        """
+        Tải hình ảnh các quân cờ từ file.
+        Returns: Dictionary chứa hình ảnh đã tải, key = "color_piecetype"
+        """
         images = {}
-        piece_types = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king']
+        piece_types = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king']  # Các loại quân cờ
         
         for piece_type in piece_types:
             for color in ['white', 'black']:
-                # Map piece types to file names
+                # Mapping tên quân sang ký hiệu file
                 piece_mapping = {
-                    'pawn': 'P', 'rook': 'R', 'knight': 'N', 
-                    'bishop': 'B', 'queen': 'Q', 'king': 'K'
+                    'pawn': 'P',    # Tốt
+                    'rook': 'R',    # Xe  
+                    'knight': 'N',  # Mã
+                    'bishop': 'B',  # Tượng
+                    'queen': 'Q',   # Hậu
+                    'king': 'K'     # Vua
                 }
                 
+                # Tạo tên file: wK.png (white king), bQ.png (black queen), etc.
                 color_prefix = 'w' if color == 'white' else 'b'
                 filename = f"{color_prefix}{piece_mapping[piece_type]}.png"
                 filepath = os.path.join('img', 'chesspieces', 'wikipedia', filename)
                 
                 try:
-                    if os.path.exists(filepath):
-                        # Load and scale the image
+                    if os.path.exists(filepath):  # Kiểm tra file có tồn tại không
+                        # Tải và scale hình ảnh
                         image = pygame.image.load(filepath)
-                        # Scale to fit square size
+                        # Scale cho vừa với ô cờ (để lại 10px margin)
                         image = pygame.transform.scale(image, (SQUARE_SIZE - 10, SQUARE_SIZE - 10))
                         images[f"{color}_{piece_type}"] = image
                         print(f"Loaded image: {filepath}")
@@ -129,11 +137,17 @@ class ChessGUI:
         return images
     
     def _create_fallback_piece(self, piece_type: str, color: str) -> pygame.Surface:
-        """Create a fallback piece image if file loading fails."""
+        """
+        Tạo hình ảnh quân cờ đơn giản khi không tải được file.
+        Args:
+            piece_type: Loại quân ('pawn', 'king', etc.)
+            color: Màu quân ('white', 'black')
+        Returns: Surface chứa hình ảnh quân cờ fallback
+        """
         piece_surface = pygame.Surface((SQUARE_SIZE - 10, SQUARE_SIZE - 10))
-        piece_surface.set_colorkey((0, 0, 0))  # Make black transparent
+        piece_surface.set_colorkey((0, 0, 0))  # Làm màu đen trong suốt
         
-        # Choose color based on piece color
+        # Chọn màu dựa trên màu quân
         piece_color = WHITE if color == 'white' else BLACK
         border_color = BLACK if color == 'white' else WHITE
         
@@ -262,7 +276,7 @@ class ChessGUI:
         # Draw AI depth label
         depth_label = "AI Difficulty:"
         depth_surface = self.font_medium.render(depth_label, True, UI_TEXT)
-        self.screen.blit(depth_surface, (BOARD_SIZE + 20, 195))
+        self.screen.blit(depth_surface, (BOARD_SIZE + 20, 150))
         
         # Draw promotion buttons if needed
         if self.game.pending_promotion:
@@ -381,8 +395,6 @@ class ChessGUI:
             self._new_game()
         elif button_name == 'undo':
             self._undo_move()
-        elif button_name == 'ai_move':
-            self._make_ai_move()
         elif button_name.startswith('depth_'):
             depth = int(button_name.split('_')[1])
             self._set_ai_depth(depth)
